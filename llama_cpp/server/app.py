@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import json
+import secrets
 import typing
 import contextlib
 
@@ -246,8 +247,10 @@ async def authenticate(
     if settings.api_key is None:
         return True
 
-    # check bearer credentials against the api_key
-    if authorization and authorization.credentials == settings.api_key:
+    # check bearer credentials against the api_key in constant time
+    if authorization and secrets.compare_digest(
+        authorization.credentials.encode("utf-8"), settings.api_key.encode("utf-8")
+    ):
         # api key is valid
         return authorization.credentials
 
